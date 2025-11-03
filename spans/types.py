@@ -1228,6 +1228,24 @@ class daterange(DiscreteRange, OffsetableRangeMixin):
     offset_type = timedelta
     step = timedelta(days=1)
 
+    # NOTE: from_american_week doesn't exist since I don't know enough about
+    #       their calendar, if they even use enumerated weeks.
+
+    @classmethod
+    def from_month(cls, year, month):
+        """
+        Create ``daterange`` based on a year and amonth
+
+        :param year: Year as an integer
+        :param iso_week: Month as an integer between 1 and 12
+        :return: A new ``daterange`` for the given month
+
+        .. versionadded:: 0.4.0
+        """
+
+        first_day = date(year, month, 1)
+        return cls.from_date(first_day, period="month")
+
     def __init__(self, lower=None, upper=None, lower_inc=None, upper_inc=None):
         if not _is_valid_date(lower, accept_none=True):
             raise TypeError((
@@ -1246,57 +1264,6 @@ class daterange(DiscreteRange, OffsetableRangeMixin):
         super(daterange, self).__init__(lower, upper, lower_inc, upper_inc)
 
     @classmethod
-    def from_date(cls, date, period=None):
-        """
-        Create a day long daterange from for the given date.
-
-            >>> daterange.from_date(date(2000, 1, 1))
-            daterange(datetime.date(2000, 1, 1), datetime.date(2000, 1, 2))
-
-        :param date: A date to convert.
-        :param period: The period to normalize date to. A period may be one of:
-                       ``day`` (default), ``week``, ``american_week``,
-                       ``month``, ``quarter`` or ``year``.
-        :return: A new range that contains the given date.
-
-
-        .. seealso::
-
-           There are convenience methods for most period types:
-           :meth:`~spans.types.daterange.from_week`,
-           :meth:`~spans.types.daterange.from_month`,
-           :meth:`~spans.types.daterange.from_quarter` and
-           :meth:`~spans.types.daterange.from_year`.
-
-           :class:`~spans.types.PeriodRange` has the same interface but is
-           period aware. This means it is possible to get things like next week
-           or month.
-
-        .. versionchanged:: 0.4.0
-           Added the period parameter.
-        """
-
-        if period is None or period == "day":
-            return cls(date, date, upper_inc=True)
-        elif period == "week":
-            start = date - timedelta(date.weekday())
-            return cls(start, start + timedelta(7))
-        elif period == "american_week":
-            start = date - timedelta((date.weekday() + 1) % 7)
-            return cls(start, start + timedelta(7))
-        elif period == "month":
-            start = date.replace(day=1)
-            return cls(start, (start + timedelta(31)).replace(day=1))
-        elif period == "quarter":
-            start = date.replace(month=(date.month - 1) // 3 * 3 + 1, day=1)
-            return cls(start, (start + timedelta(93)).replace(day=1))
-        elif period == "year":
-            start = date.replace(month=1, day=1)
-            return cls(start, (start + timedelta(366)).replace(day=1))
-        else:
-            raise ValueError("Unexpected period, got {!r}".format(period))
-
-    @classmethod
     def from_week(cls, year, iso_week):
         """
         Create ``daterange`` based on a year and an ISO week
@@ -1310,24 +1277,6 @@ class daterange(DiscreteRange, OffsetableRangeMixin):
 
         first_day = date_from_iso_week(year, iso_week)
         return cls.from_date(first_day, period="week")
-
-    # NOTE: from_american_week doesn't exist since I don't know enough about
-    #       their calendar, if they even use enumerated weeks.
-
-    @classmethod
-    def from_month(cls, year, month):
-        """
-        Create ``daterange`` based on a year and amonth
-
-        :param year: Year as an integer
-        :param iso_week: Month as an integer between 1 and 12
-        :return: A new ``daterange`` for the given month
-
-        .. versionadded:: 0.4.0
-        """
-
-        first_day = date(year, month, 1)
-        return cls.from_date(first_day, period="month")
 
     @classmethod
     def from_quarter(cls, year, quarter):
@@ -1391,6 +1340,57 @@ class daterange(DiscreteRange, OffsetableRangeMixin):
             raise ValueError("Unbounded ranges don't have a length")
 
         return (self.upper - self.lower).days
+
+    @classmethod
+    def from_date(cls, date, period=None):
+        """
+        Create a day long daterange from for the given date.
+
+            >>> daterange.from_date(date(2000, 1, 1))
+            daterange(datetime.date(2000, 1, 1), datetime.date(2000, 1, 2))
+
+        :param date: A date to convert.
+        :param period: The period to normalize date to. A period may be one of:
+                       ``day`` (default), ``week``, ``american_week``,
+                       ``month``, ``quarter`` or ``year``.
+        :return: A new range that contains the given date.
+
+
+        .. seealso::
+
+           There are convenience methods for most period types:
+           :meth:`~spans.types.daterange.from_week`,
+           :meth:`~spans.types.daterange.from_month`,
+           :meth:`~spans.types.daterange.from_quarter` and
+           :meth:`~spans.types.daterange.from_year`.
+
+           :class:`~spans.types.PeriodRange` has the same interface but is
+           period aware. This means it is possible to get things like next week
+           or month.
+
+        .. versionchanged:: 0.4.0
+           Added the period parameter.
+        """
+
+        if period is None or period == "day":
+            return cls(date, date, upper_inc=True)
+        elif period == "week":
+            start = date - timedelta(date.weekday())
+            return cls(start, start + timedelta(7))
+        elif period == "american_week":
+            start = date - timedelta((date.weekday() + 1) % 7)
+            return cls(start, start + timedelta(7))
+        elif period == "month":
+            start = date.replace(day=1)
+            return cls(start, (start + timedelta(31)).replace(day=1))
+        elif period == "quarter":
+            start = date.replace(month=(date.month - 1) // 3 * 3 + 1, day=1)
+            return cls(start, (start + timedelta(93)).replace(day=1))
+        elif period == "year":
+            start = date.replace(month=1, day=1)
+            return cls(start, (start + timedelta(366)).replace(day=1))
+        else:
+            raise ValueError("Unexpected period, got {!r}".format(period))
 
 
 class datetimerange(Range, OffsetableRangeMixin):
