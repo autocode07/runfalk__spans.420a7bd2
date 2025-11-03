@@ -1229,12 +1229,6 @@ class daterange(DiscreteRange, OffsetableRangeMixin):
     step = timedelta(days=1)
 
     def __init__(self, lower=None, upper=None, lower_inc=None, upper_inc=None):
-        if not _is_valid_date(lower, accept_none=True):
-            raise TypeError((
-                "Invalid type for lower bound '{lower_type.__name__}'"
-                " expected '{expected_type.__name__}'").format(
-                    expected_type=self.type,
-                    lower_type=lower.__class__))
 
         if not _is_valid_date(upper, accept_none=True):
             raise TypeError((
