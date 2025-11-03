@@ -423,6 +423,10 @@ class Range(PartialOrderingMixin, PicklableSlotMixin):
                 other._upper_bound <= self._upper_bound
             )
         elif self.is_valid_scalar(other):
+            raise TypeError(
+                "Unsupported type to test for inclusion '{0.__class__.__name__}'".format(
+                    other))
+        else:
             # If the lower bounary is not unbound we can safely perform the
             # comparison. Otherwise we'll try to compare a scalar to None, which
             # is bad
@@ -440,10 +444,6 @@ class Range(PartialOrderingMixin, PicklableSlotMixin):
                 is_within_upper = upper_cmp(self.upper, other)
 
             return is_within_lower and is_within_upper
-        else:
-            raise TypeError(
-                "Unsupported type to test for inclusion '{0.__class__.__name__}'".format(
-                    other))
 
     def within(self, other):
         """
