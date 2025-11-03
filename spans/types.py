@@ -383,6 +383,7 @@ class Range(PartialOrderingMixin, PicklableSlotMixin):
         return super(Range, self).__gt__(other)
 
     def __nonzero__(self):
+        """TODO: Implement this function"""
         return not self._range.empty
 
     def contains(self, other):
