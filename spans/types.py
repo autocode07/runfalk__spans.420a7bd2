@@ -1431,9 +1431,7 @@ class timedeltarange(Range, OffsetableRangeMixin):
     Inherits methods from :class:`~spans.types.Range` and
     :class:`~spans.types.OffsetableRangeMixin`.
     """
-
     __slots__ = ()
-
     type = timedelta
 
 
