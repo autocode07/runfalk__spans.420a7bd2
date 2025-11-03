@@ -655,17 +655,23 @@ class Range(PartialOrderingMixin, PicklableSlotMixin):
         :param other: Range to interect with.
         :return: A new range that is the intersection between this and `other`.
         """
-
         if not self.is_valid_range(other):
-            msg = "Unsupported type to test for intersection '{.__class__.__name__}'"
-            raise TypeError(msg.format(other))
-
-        # Handle ranges not intersecting
-        if not self or not other or not self.overlap(other):
+            raise TypeError(
+                "Unsupported type for intersection '{0.__class__.__name__}'".format(
+                    other))
+    
+        # If either range is empty, intersection is empty
+        if not self or not other:
             return self.empty()
-
+    
+        # If ranges don't overlap, intersection is empty
+        if not self.overlap(other):
+            return self.empty()
+    
+        # Find intersection bounds
         lower_bound = max(self._lower_bound, other._lower_bound)
         upper_bound = min(self._upper_bound, other._upper_bound)
+    
         return self.__class__(
             lower_bound.value,
             upper_bound.value,
