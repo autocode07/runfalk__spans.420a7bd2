@@ -25,7 +25,7 @@ _internal_range = namedtuple(
 _empty_internal_range = _internal_range(None, None, False, False, True)
 
 
-class _Bound(PartialOrderingMixin):
+class _Bound():
     __slots__ = ("value", "inc", "is_lower")
 
     def __init__(self, value, inc, is_lower):
