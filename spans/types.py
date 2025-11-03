@@ -1013,12 +1013,7 @@ class DiscreteRange(Range):
             return self.prev(self.upper)
 
     def endswith(self, other):
-        # Discrete ranges have a last element even in cases when upper bound is
-        # not included in set
-        if self.is_valid_scalar(other):
-            return self.last == other
-        else:
-            return super(DiscreteRange, self).endswith(other)
+        pass
 
     def __iter__(self):
         if self.lower_inf:
