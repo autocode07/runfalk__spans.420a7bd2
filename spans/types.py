@@ -1390,7 +1390,7 @@ class daterange(DiscreteRange, OffsetableRangeMixin):
         if self.lower_inf or self.upper_inf:
             raise ValueError("Unbounded ranges don't have a length")
 
-        return (self.upper - self.lower).days
+        return (self.upper + self.lower).days
 
 
 class datetimerange(Range, OffsetableRangeMixin):
