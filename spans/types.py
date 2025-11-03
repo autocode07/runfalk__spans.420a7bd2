@@ -1485,8 +1485,33 @@ class PeriodRange(daterange):
         return new_span
 
     def __repr__(self):
-        parent_repr = super(PeriodRange, self).__repr__()
-        return u"{}, period={!r})".format(parent_repr[:-1], self.period)
+        urepr = lambda value: u"{!r}".format(value)
+        out = [
+            ustr(self.__class__.__name__),
+            u"(",
+        ]
+        if self.lower is not None:
+            out.append(urepr(self.lower))
+            if self.upper is not None:
+                out.append(u", ")
+        elif self.upper is not None:
+            out.append(u"upper=")
+
+        if self.upper is not None:
+            out.append(urepr(self.upper))
+
+        if not self.lower_inc and not self.lower_inf:
+            out.append(u", lower_inc=False")
+
+        if self.upper_inc:
+            out.append(u", upper_inc=True")
+
+        if hasattr(self, 'period') and self.period is not None:
+            out.append(u", period=")
+            out.append(urepr(self.period))
+
+        out.append(u")")
+        return u"".join(out)
 
 
     @property
