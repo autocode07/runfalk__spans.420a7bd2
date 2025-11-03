@@ -1378,20 +1378,6 @@ class daterange(DiscreteRange, OffsetableRangeMixin):
         first_day = date(year, 1, 1)
         return cls.from_date(first_day, period="year")
 
-    def __len__(self):
-        """
-        Returns number of dates in range.
-
-            >>> len(daterange(date(2013, 1, 1), date(2013, 1, 8)))
-            7
-
-        """
-
-        if self.lower_inf or self.upper_inf:
-            raise ValueError("Unbounded ranges don't have a length")
-
-        return (self.upper - self.lower).days
-
 
 class datetimerange(Range, OffsetableRangeMixin):
     """
