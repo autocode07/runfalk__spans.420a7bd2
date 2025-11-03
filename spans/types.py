@@ -1537,8 +1537,30 @@ class PeriodRange(daterange):
         :return: A new :class:`~spans.types.PeriodRange` for the period
                  before this period
         """
-
-        return self.from_date(self.prev(self.lower), period=self.period)
+        if self.period is None or self.period == "day":
+            prev_date = self.lower - timedelta(days=1)
+        elif self.period == "week":
+            prev_date = self.lower - timedelta(days=7)
+        elif self.period == "american_week":
+            prev_date = self.lower - timedelta(days=7)
+        elif self.period == "month":
+            # Go to previous month
+            if self.lower.month == 1:
+                prev_date = self.lower.replace(year=self.lower.year - 1, month=12)
+            else:
+                prev_date = self.lower.replace(month=self.lower.month - 1)
+        elif self.period == "quarter":
+            # Go back 3 months
+            if self.lower.month <= 3:
+                prev_date = self.lower.replace(year=self.lower.year - 1, month=self.lower.month + 9)
+            else:
+                prev_date = self.lower.replace(month=self.lower.month - 3)
+        elif self.period == "year":
+            prev_date = self.lower.replace(year=self.lower.year - 1)
+        else:
+            raise ValueError("Unexpected period, got {!r}".format(self.period))
+    
+        return self.from_date(prev_date, period=self.period)
 
     def next_period(self):
         """
